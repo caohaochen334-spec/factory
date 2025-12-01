@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>心语少女 · 情感AI聊天助手</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft Yahei", sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #ffe4f0 0, #ffeaf5 40%, #fff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        color: #333;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 960px;
+        background: #fffafc;
+        border-radius: 24px;
+        box-shadow: 0 18px 45px rgba(233, 113, 164, 0.25);
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+      }
+
+      @media (max-width: 800px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .sidebar {
+        background: linear-gradient(180deg, #ffe3f1, #ffd4eb);
+        padding: 24px 22px 20px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      .avatar-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 20%, #fff 0, #ffe7f3 40%, #f8c3e1 100%);
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.5),
+          0 12px 30px rgba(208, 83, 139, 0.45);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* 简洁的二次元少女头像（使用纯 CSS 画简笔头像，以免需要外网图片） */
+      .avatar-face {
+        position: absolute;
+        inset: 0;
+      }
+
+      .avatar-face .hair {
+        position: absolute;
+        width: 120%;
+        height: 80%;
+        background: linear-gradient(135deg, #ff8bb3, #ff6c9d);
+        border-radius: 60% 60% 40% 40%;
+        top: -10%;
+        left: -10%;
+      }
+
+      .avatar-face .face {
+        position: absolute;
+        width: 56px;
+        height: 60px;
+        background: #ffe9e3;
+        border-radius: 52px;
+        top: 28px;
+        left: 12px;
+        box-shadow: 0 2px 0 rgba(209, 133, 133, 0.25);
+      }
+
+      .avatar-face .eye {
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        background: #42213b;
+        border-radius: 50%;
+        top: 48px;
+        box-shadow: 0 2px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .avatar-face .eye.left {
+        left: 24px;
+      }
+
+      .avatar-face .eye.right {
+        right: 24px;
+      }
+
+      .avatar-face .eye::after {
+        content: "";
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: #fff;
+        border-radius: 50%;
+        top: 1px;
+        left: 2px;
+      }
+
+      .avatar-face .mouth {
+        position: absolute;
+        width: 18px;
+        height: 10px;
+        border-radius: 0 0 18px 18px;
+        border-bottom: 3px solid #e9748f;
+        top: 64px;
+        left: 31px;
+      }
+
+      .avatar-face .blush {
+        position: absolute;
+        width: 14px;
+        height: 7px;
+        background: rgba(255, 164, 180, 0.7);
+        border-radius: 50%;
+        top: 60px;
+        filter: blur(2px);
+      }
+
+      .avatar-face .blush.left {
+        left: 18px;
+      }
+
+      .avatar-face .blush.right {
+        right: 18px;
+      }
+
+      .avatar-face .clothes {
+        position: absolute;
+        width: 90px;
+        height: 40px;
+        background: linear-gradient(135deg, #ffd6ec, #ffb7da);
+        border-radius: 50% 50% 12px 12px;
+        bottom: -4px;
+        left: -5px;
+      }
+
+      .status {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .bot-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #e24f90;
+        letter-spacing: 0.03em;
+      }
+
+      .bot-desc {
+        font-size: 13px;
+        color: #a35b7e;
+        line-height: 1.6;
+      }
+
+      .pill {
+        margin-top: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.9);
+        font-size: 11px;
+        color: #e24f90;
+      }
+
+      .pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ff7da8;
+        box-shadow: 0 0 0 5px rgba(255, 152, 188, 0.5);
+      }
+
+      .sidebar-section {
+        margin-top: 22px;
+        padding: 14px 14px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.78);
+      }
+
+      .sidebar-section-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #cc427e;
+        margin-bottom: 8px;
+      }
+
+      .sidebar-section p,
+      .sidebar-section li {
+        font-size: 12px;
+        color: #a06681;
+        line-height: 1.7;
+      }
+
+      .sidebar-section ul {
+        padding-left: 16px;
+      }
+
+      .api-key-input {
+        width: 100%;
+        margin-top: 8px;
+        padding: 9px 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(226, 79, 144, 0.35);
+        background: rgba(255, 255, 255, 0.95);
+        font-size: 12px;
+        color: #70344f;
+        outline: none;
+        transition: box-shadow 0.2s ease, border 0.2s ease, background 0.2s ease;
+      }
+
+      .api-key-input::placeholder {
+        color: #c48fa9;
+      }
+
+      .api-key-input:focus {
+        border-color: #ff75a7;
+        box-shadow: 0 0 0 1px rgba(255, 152, 193, 0.8),
+          0 0 0 8px rgba(255, 193, 216, 0.5);
+        background: #fff;
+      }
+
+      .api-hint {
+        margin-top: 6px;
+        font-size: 11px;
+        color: #a06681;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .api-hint span {
+        opacity: 0.9;
+      }
+
+      .api-hint button {
+        border: none;
+        background: transparent;
+        color: #d95090;
+        font-size: 11px;
+        cursor: pointer;
+        text-decoration: underline;
+        padding: 0;
+      }
+
+      .mood-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+
+      .mood-tag {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px dashed rgba(222, 110, 153, 0.6);
+        font-size: 11px;
+        color: #d7538e;
+      }
+
+      .copyright {
+        margin-top: auto;
+        font-size: 11px;
+        color: #a2668b;
+        opacity: 0.85;
+        text-align: center;
+        padding-top: 8px;
+      }
+
+      .main {
+        padding: 20px 22px 18px;
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid rgba(242, 182, 206, 0.5);
+      }
+
+      .chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .chat-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #d64281;
+      }
+
+      .chat-subtitle {
+        font-size: 12px;
+        color: #a46a8a;
+      }
+
+      .status-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgba(235, 132, 172, 0.7);
+        background: linear-gradient(135deg, #fff1f7, #ffe1f0);
+        color: #b03973;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ff7da8;
+        animation: pulse 1.4s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        60% {
+          transform: scale(1.3);
+          opacity: 0.6;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .chat-window {
+        flex: 1;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 244, 251, 0.95),
+          rgba(255, 255, 255, 0.98)
+        );
+        border-radius: 18px;
+        border: 1px solid rgba(244, 188, 216, 0.8);
+        padding: 12px 14px;
+        overflow-y: auto;
+        margin-bottom: 10px;
+        position: relative;
+      }
+
+      .chat-empty-hint {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        color: #c281a5;
+        text-align: center;
+        padding: 0 24px;
+        pointer-events: none;
+      }
+
+      .chat-empty-hint span {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px dashed rgba(233, 120, 166, 0.6);
+      }
+
+      .message-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .message-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .message-row.user {
+        justify-content: flex-end;
+      }
+
+      .msg-avatar {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+
+      .msg-avatar.bot {
+        background: linear-gradient(135deg, #ff93be, #ff6c9d);
+        box-shadow: 0 0 0 2px #ffe8f3;
+      }
+
+      .msg-avatar.user {
+        background: linear-gradient(135deg, #ffd9ec, #ff9ac5);
+      }
+
+      .msg-bubble {
+        max-width: 76%;
+        padding: 8px 10px;
+        border-radius: 14px;
+        font-size: 13px;
+        line-height: 1.7;
+        position: relative;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+      }
+
+      .message-row.bot .msg-bubble {
+        background: #ffffff;
+        border: 1px solid rgba(244, 176, 210, 0.8);
+        border-bottom-left-radius: 2px;
+        color: #7b3a5b;
+      }
+
+      .message-row.user .msg-bubble {
+        background: linear-gradient(135deg, #ff9ac5, #ff7bab);
+        color: #fff;
+        border-bottom-right-radius: 2px;
+      }
+
+      .msg-meta {
+        font-size: 10px;
+        color: #c083a7;
+        margin-top: 3px;
+      }
+
+      .typing-indicator {
+        display: inline-flex;
+        gap: 3px;
+        padding: 6px 8px;
+        border-radius: 999px;
+        background: rgba(244, 186, 213, 0.4);
+      }
+
+      .typing-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #e46a9c;
+        animation: typing 1.1s infinite ease-in-out;
+      }
+
+      .typing-dot:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .typing-dot:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      @keyframes typing {
+        0%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-3px);
+        }
+      }
+
+      .chat-input-area {
+        margin-top: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .input-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .chat-input {
+        flex: 1;
+        min-height: 44px;
+        max-height: 92px;
+        resize: none;
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(235, 150, 189, 0.8);
+        font-size: 13px;
+        outline: none;
+        background: rgba(255, 255, 255, 0.96);
+        color: #6a324d;
+      }
+
+      .chat-input::placeholder {
+        color: #c590ad;
+      }
+
+      .chat-input:focus {
+        border-color: #ff7bab;
+        box-shadow: 0 0 0 1px rgba(255, 183, 214, 0.9);
+        background: #fff;
+      }
+
+      .send-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 8px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, #ff8aba, #ff589c);
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(228, 85, 143, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s;
+      }
+
+      .send-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .send-btn:not(:disabled):active {
+        transform: translateY(1px);
+        box-shadow: 0 4px 10px rgba(228, 85, 143, 0.4);
+      }
+
+      .send-icon {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        border-top-color: transparent;
+        border-right-color: transparent;
+        transform: rotate(-45deg);
+      }
+
+      .help-text {
+        font-size: 11px;
+        color: #b07296;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .help-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .help-chip {
+        border-radius: 999px;
+        background: rgba(255, 214, 236, 0.8);
+        color: #b13b79;
+        padding: 2px 7px;
+        font-size: 10px;
+        cursor: pointer;
+        border: none;
+      }
+
+      .error-banner {
+        display: none;
+        margin-bottom: 6px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        background: rgba(255, 221, 234, 0.9);
+        border: 1px solid rgba(222, 110, 153, 0.8);
+        font-size: 11px;
+        color: #b13b79;
+      }
+
+      .error-banner.show {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="avatar-wrapper">
+          <div class="avatar">
+            <div class="avatar-face">
+              <div class="hair"></div>
+              <div class="face"></div>
+              <div class="eye left"></div>
+              <div class="eye right"></div>
+              <div class="mouth"></div>
+              <div class="blush left"></div>
+              <div class="blush right"></div>
+              <div class="clothes"></div>
+            </div>
+          </div>
+          <div class="status">
+            <div class="bot-name">心语少女</div>
+            <div class="bot-desc">
+              一位温柔耐心的情感AI陪伴者，专注聆听你的故事，帮你梳理情绪、找到力量。
+            </div>
+            <div class="pill">
+              <span class="pill-dot"></span>
+              <span>已准备好，随时可以和你聊聊心事</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">填入你的 API Key</div>
+          <input
+            id="apiKeyInput"
+            class="api-key-input"
+            type="password"
+            placeholder="在这里粘贴 Moonshot API Key（仅本地保存）"
+          />
+          <div class="api-hint">
+            <span>不会上传到服务器，只在本地浏览器中使用。</span>
+            <button id="toggleApiKeyVisibility" type="button">显示</button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">我最擅长这些时刻</div>
+          <ul>
+            <li>失恋 / 暧昧不清时的情绪安抚与陪伴</li>
+            <li>在压力很大、快撑不住的时候帮你梳理情绪</li>
+            <li>帮你更温柔地表达自己、写给重要的人说的话</li>
+            <li>当你觉得很孤单，只想有人安静地听你说说话</li>
+          </ul>
+          <div class="mood-tags">
+            <span class="mood-tag">想被理解</span>
+            <span class="mood-tag">失落难过</span>
+            <span class="mood-tag">睡前唠唠</span>
+            <span class="mood-tag">恋爱小困惑</span>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">小提示</div>
+          <p>
+            你可以像和一位温柔的朋友聊天那样，告诉我你的感受、场景和顾虑，我会用细腻、真诚、不评判的方式陪你慢慢理清。
+          </p>
+        </div>
+
+        <div class="copyright">心语少女 · 你的专属情感AI陪伴</div>
+      </aside>
+
+      <main class="main">
+        <div class="chat-header">
+          <div>
+            <div class="chat-title">和心语少女聊聊</div>
+            <div class="chat-subtitle">先在左侧填好 API Key，再开始说出你此刻的心情吧。</div>
+          </div>
+          <div class="status-badge" id="statusBadge">
+            <span class="status-dot"></span>
+            <span id="statusText">待机中</span>
+          </div>
+        </div>
+
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="chat-window" id="chatWindow">
+          <div class="chat-empty-hint" id="chatEmptyHint">
+            <span>可以从一句简单的「今天有点累」「我有点想哭」开始，我会慢慢引导你说下去。</span>
+          </div>
+          <div class="message-list" id="messageList"></div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="input-row">
+            <textarea
+              id="chatInput"
+              class="chat-input"
+              rows="2"
+              placeholder="跟我说说现在的你在经历什么、在担心什么，或者只是单纯地想被安慰一下…"
+            ></textarea>
+            <button id="sendBtn" class="send-btn">
+              <span>发送</span>
+              <span class="send-icon"></span>
+            </button>
+          </div>
+          <div class="help-text">
+            <span>回车发送，Shift+回车换行</span>
+            <div class="help-presets">
+              <button class="help-chip" data-preset="我最近有点情绪低落，什么都不想做。">
+                情绪低落
+              </button>
+              <button class="help-chip" data-preset="我和喜欢的人最近有点冷战，我有点慌。">
+                感情矛盾
+              </button>
+              <button class="help-chip" data-preset="生活里好像没有人真正懂我。">
+                被误解/孤独
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const apiBaseUrl = "https://api.moonshot.cn/v1";
+      const chatWindow = document.getElementById("chatWindow");
+      const messageList = document.getElementById("messageList");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const apiKeyInput = document.getElementById("apiKeyInput");
+      const errorBanner = document.getElementById("errorBanner");
+      const chatEmptyHint = document.getElementById("chatEmptyHint");
+      const statusText = document.getElementById("statusText");
+      const statusBadge = document.getElementById("statusBadge");
+      const toggleApiKeyVisibility = document.getElementById(
+        "toggleApiKeyVisibility"
+      );
+
+      const SYSTEM_PROMPT =
+        "你是一位名叫「心语少女」的中文情感陪伴向AI，有温柔治愈、细腻共情的说话方式。" +
+        "你的目标是像一个可靠又温柔的朋友，专注倾听用户的感受和故事，帮助他/她梳理情绪、看见自己的力量，而不是简单给冷冰冰的建议。" +
+        "说话时多使用口语化、柔和的语气，可以适度使用『嗯』『我在』『先抱抱你』这类安抚表达，但不要过度卖萌。" +
+        "避免说教和评判，不直接下结论，多用提问和复述来确认用户真实的感受与需求。" +
+        "当用户情绪非常低落或提到自伤/轻生意图时，需要温柔地鼓励他/她及时求助现实中的亲友或专业心理咨询师，并提醒危机时要尽快联系当地紧急帮助热线。";
+
+      let isSending = false;
+
+      function showError(message) {
+        errorBanner.textContent = message;
+        errorBanner.classList.add("show");
+        setTimeout(() => {
+          errorBanner.classList.remove("show");
+        }, 5000);
+      }
+
+      function appendMessage(role, content) {
+        if (chatEmptyHint) {
+          chatEmptyHint.style.display = "none";
+        }
+
+        const row = document.createElement("div");
+        row.className = "message-row " + (role === "user" ? "user" : "bot");
+
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar " + (role === "user" ? "user" : "bot");
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = content;
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const timeStr = new Date().toTimeString().slice(0, 5);
+        meta.textContent =
+          (role === "user" ? "我 · " : "心语少女 · ") + timeStr;
+
+        bubble.appendChild(meta);
+
+        if (role === "user") {
+          row.appendChild(bubble);
+          row.appendChild(avatar);
+        } else {
+          row.appendChild(avatar);
+          row.appendChild(bubble);
+        }
+
+        messageList.appendChild(row);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      }
+
+      // 创建一个用于流式更新的机器人消息气泡，返回内容元素和一个结束函数
+      function createStreamingBotMessage() {
+        if (chatEmptyHint) {
+          chatEmptyHint.style.display = "none";
+        }
+
+        const row = document.createElement("div");
+        row.className = "message-row bot";
+
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar bot";
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        const contentEl = document.createElement("div");
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        bubble.appendChild(contentEl);
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+
+        messageList.appendChild(row);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        function finish() {
+          const timeStr = new Date().toTimeString().slice(0, 5);
+          meta.textContent = "心语少女 · " + timeStr;
+          bubble.appendChild(meta);
+        }
+
+        return { contentEl, finish };
+      }
+
+      function appendTyping() {
+        const row = document.createElement("div");
+        row.className = "message-row bot";
+        row.id = "typingRow";
+
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar bot";
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        const typing = document.createElement("div");
+        typing.className = "typing-indicator";
+
+        for (let i = 0; i < 3; i++) {
+          const dot = document.createElement("div");
+          dot.className = "typing-dot";
+          typing.appendChild(dot);
+        }
+
+        bubble.appendChild(typing);
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+
+        messageList.appendChild(row);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      }
+
+      function removeTyping() {
+        const row = document.getElementById("typingRow");
+        if (row) {
+          row.remove();
+        }
+      }
+
+      async function sendMessage() {
+        if (isSending) return;
+
+        const apiKey = apiKeyInput.value.trim();
+        if (!apiKey) {
+          showError("请先在左侧填入有效的 Moonshot API Key。");
+          apiKeyInput.focus();
+          return;
+        }
+
+        const content = chatInput.value.trim();
+        if (!content) {
+          return;
+        }
+
+        errorBanner.classList.remove("show");
+
+        appendMessage("user", content);
+        chatInput.value = "";
+        chatInput.style.height = "auto";
+
+        isSending = true;
+        sendBtn.disabled = true;
+        statusText.textContent = "心语少女正在认真思考…";
+        statusBadge.style.opacity = "1";
+
+        try {
+          const body = {
+            model: "moonshot-v1-8k",
+            messages: [
+              {
+                role: "system",
+                content: SYSTEM_PROMPT,
+              },
+              {
+                role: "user",
+                content,
+              },
+            ],
+            stream: true,
+          };
+
+          const resp = await fetch(apiBaseUrl + "/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + apiKey,
+            },
+            body: JSON.stringify(body),
+          });
+
+          if (!resp.ok) {
+            let msg = "请求失败：" + resp.status;
+            try {
+              const data = await resp.json();
+              if (data && data.error && data.error.message) {
+                msg += " · " + data.error.message;
+              }
+            } catch (e) {}
+            showError(msg);
+            appendMessage(
+              "bot",
+              "我好像遇到了一点小问题，没有顺利收到月之暗面那边的回复…可以检查一下 API Key 是否正确，或者稍后再试一次吗？"
+            );
+            return;
+          }
+
+          // 流式读取响应
+          const reader = resp.body?.getReader();
+          if (!reader) {
+            appendMessage(
+              "bot",
+              "我收到了一个不能流式读取的回复…这可能是浏览器或网络环境的问题。"
+            );
+            return;
+          }
+
+          appendTyping();
+          const { contentEl, finish } = createStreamingBotMessage();
+          removeTyping();
+
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+          let fullText = "";
+          let doneStreaming = false;
+
+          while (!doneStreaming) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const parts = buffer.split("\n\n");
+            buffer = parts.pop() || "";
+
+            for (const part of parts) {
+              const line = part.trim();
+              if (!line || !line.startsWith("data:")) continue;
+              const dataStr = line.replace(/^data:\s*/, "");
+              if (dataStr === "[DONE]") {
+                doneStreaming = true;
+                break;
+              }
+              try {
+                const json = JSON.parse(dataStr);
+                const delta = json.choices?.[0]?.delta?.content || "";
+                if (delta) {
+                  fullText += delta;
+                  contentEl.textContent = fullText;
+                  chatWindow.scrollTop = chatWindow.scrollHeight;
+                }
+              } catch (e) {
+                console.error("解析流式数据失败：", e);
+              }
+            }
+          }
+
+          if (!fullText) {
+            fullText =
+              "嗯…我刚刚有点走神了，再说一遍也可以的，我会好好听。";
+            contentEl.textContent = fullText;
+          }
+          finish();
+        } catch (err) {
+          console.error(err);
+          showError("网络或请求出现异常，请检查网络后重试。");
+          appendMessage(
+            "bot",
+            "好像和服务器的连接被风吹散了一点点…你可以稍微等等，或者换个网络环境再试试，我会一直在这里。"
+          );
+        } finally {
+          isSending = false;
+          sendBtn.disabled = false;
+          statusText.textContent = "待机中";
+        }
+      }
+
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      chatInput.addEventListener("input", () => {
+        chatInput.style.height = "auto";
+        chatInput.style.height = chatInput.scrollHeight + "px";
+      });
+
+      sendBtn.addEventListener("click", () => {
+        sendMessage();
+      });
+
+      toggleApiKeyVisibility.addEventListener("click", () => {
+        if (apiKeyInput.type === "password") {
+          apiKeyInput.type = "text";
+          toggleApiKeyVisibility.textContent = "隐藏";
+        } else {
+          apiKeyInput.type = "password";
+          toggleApiKeyVisibility.textContent = "显示";
+        }
+      });
+
+      document.querySelectorAll(".help-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const text = chip.getAttribute("data-preset") || "";
+          chatInput.value = text;
+          chatInput.focus();
+          chatInput.dispatchEvent(new Event("input"));
+        });
+      });
+    </script>
+  </body>
+</html>
+
+
